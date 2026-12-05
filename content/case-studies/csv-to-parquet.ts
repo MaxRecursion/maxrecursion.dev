@@ -84,17 +84,21 @@ export const csvToParquet: CaseStudy = {
       blocks: [
         {
           type: "table",
-          caption: "Historical 40,000-row HTTP comparison on Apple M4, with explicit schemas, ZSTD level 3 and 24 warm repetitions. Figures cover upload through download.",
-          head: ["Input", "Rust P50", "DuckDB P50", "Rust latency reduction"],
+          caption: "Fidelity revision, 40,000 records, Apple M4 loopback HTTP. 24 warm requests per case, with declared schemas and ZSTD level 3. Times cover upload through download.",
+          head: ["Input", "Rust P50 / P95", "C P50 / P95", "DuckDB P50 / P95"],
           rows: [
-            ["Raw JSON", "50.2 ms", "108.9 ms", "53.9%"],
-            ["Raw CSV", "18.9 ms", "29.9 ms", "36.5%"],
-            ["Base64 CSV", "23.7 ms", "31.7 ms", "25.2%"],
+            ["Raw JSON", "13.1 / 14.5 ms", "10.9 / 29.2 ms", "106.7 / 123.7 ms"],
+            ["Raw CSV", "7.1 / 14.3 ms", "6.7 / 14.1 ms", "29.3 / 34.3 ms"],
+            ["Base64 CSV", "8.3 / 14.6 ms", "7.8 / 22.7 ms", "30.6 / 36.0 ms"],
           ],
         },
         {
+          type: "p",
+          text: "C had the lowest median on all three 40,000-row uploads. Rust had lower P95 on JSON and Base64 CSV. PyArrow opened every engine and format combination at 10,000, 40,000 and 100,000 rows and compared the values and types to the synthetic source before timing.",
+        },
+        {
           type: "table",
-          caption: "Later streaming implementation on a 4-core Linux container, loopback, best reported runs at ZSTD level 3. This is a separate experiment.",
+          caption: "Previously reported streaming results on a 4-core Linux container, loopback, best reported runs at ZSTD level 3.",
           head: ["Input", "Rust", "C", "Legacy DuckDB CSV"],
           rows: [
             ["100 MB CSV", "0.33 s", "0.36 s", "1.53 s"],
@@ -105,7 +109,7 @@ export const csvToParquet: CaseStudy = {
         },
         {
           type: "p",
-          text: "Rust led the larger raw CSV runs in this Linux test. C led the large JSON and NDJSON runs. The earlier macOS crossover used a different Rust writer and workload. The fidelity follow-up has separate correctness coverage, and these timing tables describe their original runs.",
+          text: "Rust led the larger raw CSV runs in the Linux experiment. C led the large JSON and NDJSON runs. The repository also documents the earlier macOS crossover with a previous Rust writer and a different workload.",
         },
       ],
     },
@@ -195,7 +199,7 @@ export const csvToParquet: CaseStudy = {
   evidence: [
     { label: "Current routes, native architecture and streaming measurements", path: "README.md" },
     { label: "Financial dashboard methodology and results", path: "PERFORMANCE_REPORT.md" },
-    { label: "Rust conversion comparison, chart and raw samples", path: "benchmarks/rust-comparison/README.md" },
+    { label: "Earlier Rust conversion comparison and raw samples", path: "benchmarks/rust-comparison/README.md" },
     { label: "Raw browser and server results", path: "benchmarks/results" },
     { label: "Bundled native libraries and deployment", path: "native/README.md" },
     { label: "Test suite", path: "tests/CsvToParquet.Api.Tests" },
