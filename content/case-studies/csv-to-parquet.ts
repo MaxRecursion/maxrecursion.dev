@@ -1,164 +1,151 @@
 import type { CaseStudy } from "./types";
 
-// Sources: README.md, plan.md and the test suite in github.com/MaxRecursion/CSVToParquet. Figures in the
-// "Reported" table come from that README and were not re-run. The test run and the 3 GB measurements were
-// done for this write-up (Apple M4, 10 cores, 16 GB, macOS 27.0.1, .NET SDK 10.0.302, Release build).
 export const csvToParquet: CaseStudy = {
   slug: "csv-to-parquet",
   repo: "CSVToParquet",
-  title: "Converting multi-gigabyte CSVs to Parquet in bounded memory",
-  seoTitle: "CSV to Parquet in ASP.NET Core with DuckDB, in bounded memory",
+  title: "Streaming CSV and JSON to Parquet for Blazor analytics",
+  seoTitle: "CSV and JSON to Parquet with Rust, .NET and DuckDB-WASM",
   seoDescription:
-    "An ASP.NET Core service that streams multi-gigabyte CSV files to Parquet through disk with one DuckDB COPY, so input size is limited by disk, not memory.",
+    "Stream CSV, Base64 CSV and JSON to ZSTD Parquet with .NET, Rust and C. See measured upload conversion and Blazor dashboard performance.",
   kicker: "CSV to Parquet",
   summary:
-    "An ASP.NET Core service that turns an uploaded CSV into a Parquet file. Both files stream through disk, so input size is limited by disk rather than memory, and DuckDB does the conversion in a single COPY statement.",
+    "An ASP.NET Core service converts CSV, Base64 CSV and JSON to ZSTD Parquet with Rust and C. A Blazor benchmark compares DuckDB-WASM, typed JSON and server-side aggregation on the same financial records.",
   finding:
-    "A 3.2 GB CSV converted in about 20 s with peak server memory under 0.9 GB once DuckDB's limit was set to 1 GB (one run at a time, Apple M4).",
+    "At 40,000 rows and 20 Mbit/s, Parquet cut warm dashboard latency by 48%, while a first visit took 30% longer as DuckDB downloaded and initialized.",
   published: "2026-10-26",
-  stack: [".NET 10", "ASP.NET Core", "DuckDB", "Parquet", "xUnit"],
+  updated: "2026-12-05",
+  stack: [".NET 10", "Rust", "DuckDB-WASM", "C11", "Apache Arrow", "Parquet", "Blazor WebAssembly"],
   facts: [
-    { label: "Hosting", value: "IIS in-process (uploads to ~4 GB) or a Windows Service on Kestrel (no cap)" },
-    { label: "Tests", value: "41 xUnit tests; 41 passed in a run for this write-up" },
-    { label: "Measured here", value: "3.2 GB CSV on an Apple M4: about 20 s, peak memory 0.8 GB with a 1 GB limit" },
+    { label: "Representative workload", value: "40,000 synthetic financial records · 7.98 MB decoded JSON" },
+    { label: "Dashboard data transfer", value: "1.13 MB ZSTD Parquet · 2.41 MB Brotli JSON" },
+    { label: "Deployment", value: "ASP.NET Core on IIS or Kestrel · bundled native libraries" },
   ],
   sections: [
     {
       id: "problem",
-      heading: "Problem",
+      heading: "Two workloads, two benchmarks",
       blocks: [
         {
           type: "p",
-          text: "The service is an internal tool that converts CSV files to Parquet, a compressed columnar format that analytics tools read far faster. Large files, several gigabytes, are the main case.",
-        },
-        {
-          type: "p",
-          text: "That rules out the usual shortcuts. According to the project's design notes, ASP.NET's multipart IFormFile buffers the whole upload before application code runs and has a 128 MB default limit, and loading a CSV into memory to convert it cannot scale to multi-gigabyte inputs.",
-        },
-      ],
-    },
-    {
-      id: "constraints",
-      heading: "Constraints",
-      blocks: [
-        {
-          type: "list",
-          items: [
-            "Inputs of several gigabytes, with memory that stays bounded however large the file.",
-            "One build must run under IIS in-process (uploads up to about 4 GB, a hard IIS limit) or as a Windows Service on Kestrel with no size cap.",
-            "DuckDB has no async API, so a conversion blocks its thread for the whole run.",
-            "No bytes flow while DuckDB converts, so clients, proxies and load balancers need long timeouts.",
-            "Conversions share one CPU and one disk, so concurrency has to be capped and excess load shed cleanly.",
-          ],
+          text: "The upload API converts files supplied by a client. The dashboard benchmark starts from structured records on the server and tests how quickly a browser can fetch, query and render them. These paths have different bottlenecks, so their timings are reported separately.",
         },
       ],
     },
     {
       id: "architecture",
-      heading: "Architecture",
+      heading: "Convert uploads as they arrive",
       blocks: [
         {
           type: "flow",
-          label: "One request, from upload to download",
+          label: "Native upload to a DuckDB-readable Parquet file",
           nodes: [
-            { title: "Client", note: "streams the raw CSV as text/csv", edge: "POST /api/convert" },
-            { title: "Admission", note: "MaxConcurrentRequests; over the limit gets 503 with Retry-After", edge: "request body" },
-            { title: "Temp file on local disk", note: "upload streamed to disk, never held in memory", edge: "waits for a conversion slot" },
-            { title: "Conversion slot", note: "MaxConcurrentConversions caps simultaneous COPY statements", edge: "one COPY statement" },
-            { title: "DuckDB COPY to Parquet", note: "shared warm instance, dedicated thread, parallel parse, zstd, spills to disk", edge: "Parquet temp file" },
-            { title: "Response", note: "streamed from disk with Content-Length, deleted when the response ends" },
+            { title: "CSV, Base64 CSV, or JSON", note: "Raw CSV, a multipart .csv file, a JSON array, or NDJSON", edge: "HTTP upload" },
+            { title: "ASP.NET Core", note: "Admission, streaming decompression and Base64 decoding", edge: "Growing disk spool" },
+            { title: "Rust or C writer", note: "Shared worker pools parse and encode column chunks", edge: "ZSTD Parquet" },
+            { title: "Client", note: "Download the file or query a retained result over HTTP ranges" },
+          ],
+        },
+        {
+          type: "table",
+          head: ["POST endpoint", "Body"],
+          rows: [
+            ["/api/convert/base64-csv-to-zstd-parquet", "Base64 text of a UTF-8 CSV file"],
+            ["/api/convert/json-to-zstd-parquet", "Raw UTF-8 JSON array or NDJSON"],
+            ["/api/convert/csv-to-zstd-parquet", "Raw UTF-8 CSV or one .csv file in a multipart upload"],
           ],
         },
         {
           type: "p",
-          text: "Three limits apply from the outside in. Request admission rejects excess load before its upload touches the disk. Conversion slots cap how many DuckDB statements run at once, while uploads and downloads are never capped, so a queued request keeps streaming its body while the ones ahead of it convert. DuckDB's thread and memory settings are totals for the whole service, because every conversion shares one DuckDB instance.",
+          text: "Rust uses Apache Arrow and Parquet. The C engine writes Parquet directly and offers matching routes under /api/convert/c/. Both overlap upload with inference and can encode row groups during upload when a schema is declared or remembered. The original DuckDB CSV and JSON endpoints still use one COPY on a shared instance.",
         },
         {
           type: "p",
-          text: "When a client disconnects, its conversion is interrupted and its slot goes to a request that is still waiting. DuckDB stops once the row group it is writing is done.",
+          text: "The ASP.NET Core app bundles both native libraries for Windows x64, Windows ARM64 and Linux x64. Building and publishing the API from those binaries requires the .NET SDK. The optional benchmark dashboard uses a Node build step to bundle DuckDB-WASM and its Parquet extension locally.",
         },
       ],
     },
     {
       id: "decisions",
-      heading: "Technical decisions",
-      blocks: [
-        {
-          type: "table",
-          head: ["Decision", "Why"],
-          rows: [
-            ["Raw CSV request body, not multipart", "IFormFile buffers the whole upload and has a 128 MB default limit."],
-            [
-              "Stream the upload to a temp file and convert with one DuckDB COPY",
-              "DuckDB provides parallel parsing, type detection and bounded memory, so no CSV parsing is hand-written.",
-            ],
-            [
-              "Convert synchronously inside the request; the response is the file",
-              "There is no job queue, polling endpoint or background service to operate.",
-            ],
-            [
-              "Stream the Parquet back from a delete-on-close temp file",
-              "It is never held in memory and is removed when the response ends.",
-            ],
-            [
-              "One warm DuckDB instance shared by every conversion",
-              "Creating an instance costs about 15 ms against about 0.3 ms to duplicate a connection, and one instance lets DuckDB's scheduler share threads across conversions.",
-            ],
-            [
-              "Run each COPY on a dedicated thread",
-              "On a thread-pool thread a blocking conversion starves the pool that other requests need, and the pool only grows about one thread per second.",
-            ],
-            [
-              "A spill folder per process",
-              "An overlapped IIS recycle runs two worker processes against one work directory.",
-            ],
-          ],
-        },
-      ],
-    },
-    {
-      id: "tradeoffs",
-      heading: "Trade-offs",
-      blocks: [
-        {
-          type: "list",
-          items: [
-            "Synchronous conversion keeps the API trivial, but the client holds one connection open for the whole conversion, possibly minutes. Clients must stream in both directions and disable short timeouts.",
-            "PreserveRowOrder stays on by default. Turning it off is the single biggest speed-up (about 20% off one conversion, per the README) but reorders rows, so it is an opt-in.",
-            "zstd compression is the default. Snappy is faster but writes a noticeably larger file.",
-            "Type detection samples roughly the first 20,000 rows, so a column whose type changes later makes DuckDB reject the file with a 422.",
-            "IIS caps uploads at about 4 GB. Larger files need Windows Service mode.",
-            "The free-space check runs per request, so requests that arrive together can all pass it against the same free space. The project's plan lists this as an open item.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "validation",
-      heading: "Validation",
+      heading: "Preserving financial data",
       blocks: [
         {
           type: "p",
-          text: "The suite has 41 xUnit tests across four layers:",
-        },
-        {
-          type: "list",
-          items: [
-            "In-memory host: a valid CSV returns typed Parquet, an empty body returns 400, a CSV DuckDB rejects returns 422, and the OpenAPI document and Swagger UI are served.",
-            "Real Kestrel: a CSV of about 100 MB streams in and out with a matching row count, and an upload over MaxUploadBytes returns 413.",
-            "Parallel requests: eight concurrent requests each get their own data back, excess requests get 503 with Retry-After, a queue timeout returns 503, and a client that disconnects frees its slot and leaves no temp files.",
-            "Options and converter: every unusable setting fails at startup naming the setting, including a codec crafted to inject SQL, and a conversion cancelled at any moment throws OperationCanceledException within a second.",
-          ],
+          text: "The native converters infer from the entire file or accept column names and types through X-Parquet-Schema. Exact decimal columns retain their precision and scale. Account IDs with leading zeros can remain text. The readers distinguish SQL NULL from quoted empty text and normalize offset timestamps to their UTC instant. The dashboard uses synthetic records. Production record access belongs on the server before any dataset is distributed.",
         },
         {
           type: "note",
-          text: "Run for this write-up: dotnet test with .NET SDK 10.0.302 on macOS completed with 41 passed, 0 failed, 0 skipped, including the large-file test.",
+          text: "The follow-up fidelity work checks compressed upload completion, declared schema handling on the original CSV route, NULL versus empty text in the DuckDB comparisons, floating-point precision and mixed JSON token types. Verification opens each response in DuckDB, checks the ordered column names and types, then compares rows in both directions with EXCEPT ALL so duplicates count.",
+        },
+      ],
+    },
+    {
+      id: "upload-benchmarks",
+      heading: "Upload conversion performance",
+      blocks: [
+        {
+          type: "table",
+          caption: "Historical 40,000-row HTTP comparison on Apple M4, with explicit schemas, ZSTD level 3 and 24 warm repetitions. Figures cover upload through download.",
+          head: ["Input", "Rust P50", "DuckDB P50", "Rust latency reduction"],
+          rows: [
+            ["Raw JSON", "50.2 ms", "108.9 ms", "53.9%"],
+            ["Raw CSV", "18.9 ms", "29.9 ms", "36.5%"],
+            ["Base64 CSV", "23.7 ms", "31.7 ms", "25.2%"],
+          ],
+        },
+        {
+          type: "table",
+          caption: "Later streaming implementation on a 4-core Linux container, loopback, best reported runs at ZSTD level 3. This is a separate experiment.",
+          head: ["Input", "Rust", "C", "Legacy DuckDB CSV"],
+          rows: [
+            ["100 MB CSV", "0.33 s", "0.36 s", "1.53 s"],
+            ["500 MB CSV", "1.40 s", "1.58 s", "6.66 s"],
+            ["210 MB JSON array", "0.56 s", "0.43 s", "—"],
+            ["210 MB JSON array, remembered schema", "0.54 s", "0.36 s", "—"],
+          ],
+        },
+        {
+          type: "p",
+          text: "Rust led the larger raw CSV runs in this Linux test. C led the large JSON and NDJSON runs. The earlier macOS crossover used a different Rust writer and workload. The fidelity follow-up has separate correctness coverage, and these timing tables describe their original runs.",
+        },
+      ],
+    },
+    {
+      id: "dashboard",
+      heading: "Blazor dashboard performance",
+      blocks: [
+        {
+          type: "p",
+          text: "The dashboard applies the same filters, grouping, sorting and pagination to each engine. Typed JSON materializes C# records and queries with LINQ. DuckDB-WASM queries Parquet in a worker and returns just aggregates and the visible rows. The server reference sends a small JSON snapshot. The dashboard exposes cold and warm repetitions and exports real samples.",
+        },
+        {
+          type: "table",
+          caption: "Published Release build, 40,000 records, three Chromium runs per engine and mode. Median times.",
+          head: ["Condition", "Brotli JSON + LINQ", "ZSTD Parquet + DuckDB", "Server aggregation"],
+          rows: [
+            ["Loopback, warm first dashboard", "2,575.5 ms", "100.0 ms", "43.4 ms"],
+            ["Loopback, cold navigation to interactive", "2,865.6 ms", "787.5 ms", "303.5 ms"],
+            ["20 Mbit/s, warm first dashboard", "1,132.0 ms", "587.9 ms", "101.1 ms"],
+            ["20 Mbit/s, cold navigation to interactive", "3,950.1 ms", "5,149.0 ms", "1,542.7 ms"],
+            ["20 Mbit/s, rendered warm filter", "49.7 ms", "49.7 ms", "99.1 ms"],
+          ],
+        },
+        {
+          type: "p",
+          text: "The Parquet response used 53% fewer bytes than Brotli JSON. A cold browser also downloaded 5.89 MB of DuckDB assets, and at 5 Mbit/s the cold median rose from 8.76 s to 17.18 s. At 40,000 rows the local Europe filter query dropped from 25.54 to 10.83 ms on loopback. The rendered filter still took about 50 ms for either engine.",
+        },
+        {
+          type: "p",
+          text: "The .NET managed heap estimate fell from 32.90 MB to 5.28 MB, while DuckDB used 34.93 MB of WASM linear memory capacity. The browser probes did not establish total browser memory savings. Warm loopback gains appeared at 10,000 rows, the smallest tested size. Apache Arrow IPC and the cold crossover on throttled networks remain unmeasured.",
+        },
+        {
+          type: "note",
+          text: "Server aggregation had the quickest first render in these runs. Parquet earned its extra startup cost when the browser was warm and users could reuse the downloaded data for local analysis. Generating Parquet from structured records also saved 11 ms at the server median versus serializing and reading JSON first.",
         },
       ],
     },
     {
       id: "results",
-      heading: "Results",
+      heading: "Original DuckDB baseline",
       blocks: [
         {
           type: "p",
@@ -183,7 +170,7 @@ export const csvToParquet: CaseStudy = {
         },
         {
           type: "p",
-          text: "The repository publishes no peak-memory or large-file figures, and bounded memory is the central claim, so this was measured for this write-up with the same endpoint and a 3.2 GB input:",
+          text: "The original DuckDB endpoint was also measured for this write-up with a 3.2 GB input.",
         },
         {
           type: "table",
@@ -204,26 +191,13 @@ export const csvToParquet: CaseStudy = {
         },
       ],
     },
-    {
-      id: "lessons",
-      heading: "Lessons and limits",
-      blocks: [
-        {
-          type: "list",
-          items: [
-            "A cancel that lands while DuckDB is still binding the statement surfaces as an INTERRUPT error, not OperationCanceledException, so an aborted client briefly received a 422. The converter now treats any failure after its token fires as cancellation, and because Cancel() only interrupts a statement DuckDB has started, the interrupt repeats every 50 ms until the COPY returns.",
-            "A review of the parallel-requests work raised nine findings. Each was checked against DuckDB before acting: seven were real and fixed, one was a clean-up, and one is left open (the per-request disk check).",
-            "The headline result of the parallelism work is responsiveness, not throughput, which stayed CPU-bound.",
-            "Not measured: peak memory under several concurrent multi-gigabyte uploads (the measurement above is one request at a time), the cost of higher compression levels, and behaviour behind a real reverse proxy.",
-          ],
-        },
-      ],
-    },
   ],
   evidence: [
-    { label: "Design, settings and measurements", path: "README.md" },
-    { label: "Locked decisions, deviations, open items", path: "plan.md" },
-    { label: "Conversion and cancellation", path: "src/CsvToParquet.Api/ParquetConverter.cs" },
+    { label: "Current routes, native architecture and streaming measurements", path: "README.md" },
+    { label: "Financial dashboard methodology and results", path: "PERFORMANCE_REPORT.md" },
+    { label: "Rust conversion comparison, chart and raw samples", path: "benchmarks/rust-comparison/README.md" },
+    { label: "Raw browser and server results", path: "benchmarks/results" },
+    { label: "Bundled native libraries and deployment", path: "native/README.md" },
     { label: "Test suite", path: "tests/CsvToParquet.Api.Tests" },
   ],
 };
