@@ -29,7 +29,7 @@ export const site = {
     "Akshay Kulkarni (MaxRecursion) is a senior software engineer in Pune with 15+ years of experience, 12+ in financial services, who also builds data pipelines, native macOS apps, interactive 3D explainers and LLM automation.",
   bio: [
     "I've been a CorpoRat-developer since 2011, and for the last twelve-plus years that has meant financial services: mortgage-domain applications for a banking client, a money-transfer product where I was technical lead, and today .NET and Blazor WebAssembly applications.",
-    "Outside work I build what I can't stop thinking about, and I write up the engineering behind it: a streaming CSV-to-Parquet service, a measured comparison of query-engine topologies in the browser, a pipeline that tests whether the day you start a SIP matters, and an interactive 3D teardown of a 2026 F1 car.",
+    "Outside work I build what I can't stop thinking about, and I write up the engineering behind it: a streaming CSV-to-Parquet service that is now a NuGet package, a measured comparison of query-engine topologies in the browser, a pipeline that tests whether the day you start a SIP matters, and an interactive 3D teardown of a 2026 F1 car.",
   ],
   links: {
     github: "https://github.com/MaxRecursion",

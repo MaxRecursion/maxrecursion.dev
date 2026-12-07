@@ -49,6 +49,22 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
             : {study.kicker} on GitHub (opens in a new tab)
           </span>
         </a>
+        {study.links?.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium transition hover:border-accent"
+            {...trackClick({ name: "project_click", params: { project_name: study.repo, destination: "download" } })}
+          >
+            {link.label}
+            <ArrowUpRight className="size-3" />
+            <span className="sr-only">
+              : {study.kicker} (opens in a new tab)
+            </span>
+          </a>
+        ))}
       </div>
     </article>
   );

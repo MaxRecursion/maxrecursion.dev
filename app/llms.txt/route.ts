@@ -41,7 +41,12 @@ ${projects.join("\n")}
 
 ## Case studies
 
-${caseStudies.map((s) => `- [${s.title}](${site.url}/case-studies/${s.slug}): ${s.summary}`).join("\n")}
+${caseStudies
+  .map((s) => {
+    const links = (s.links ?? []).map((l) => ` · [${l.label}](${l.href})`).join("");
+    return `- [${s.title}](${site.url}/case-studies/${s.slug}): ${s.summary}${links}`;
+  })
+  .join("\n")}
 
 ## Skills
 
