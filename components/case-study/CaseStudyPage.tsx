@@ -111,6 +111,20 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
                 <ArrowUpRight className="size-3.5" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              {study.links?.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  {...trackClick({ name: "project_click", params: { project_name: study.repo, destination: "download" } })}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium transition hover:border-accent"
+                >
+                  {link.label}
+                  <ArrowUpRight className="size-3.5" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ))}
               <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
                 {study.stack.map((t) => (
                   <li key={t} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted">

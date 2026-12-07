@@ -35,6 +35,8 @@ export type CaseStudy = {
   /** ISO date of the last substantive edit, if any. */
   updated?: string;
   facts: { label: string; value: string }[];
+  /** Where to get the published project besides its source, such as a package registry. Shown beside the source link. */
+  links?: { label: string; href: string }[];
   sections: Section[];
   /** Files in the repository that back the claims above. */
   evidence: { label: string; path: string }[];

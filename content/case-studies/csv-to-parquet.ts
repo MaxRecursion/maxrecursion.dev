@@ -13,13 +13,14 @@ export const csvToParquet: CaseStudy = {
   finding:
     "At 40,000 rows and 20 Mbit/s, Parquet cut warm dashboard latency by 48%, while a first visit took 30% longer as DuckDB downloaded and initialized.",
   published: "2026-10-26",
-  updated: "2026-12-05",
-  stack: [".NET 10", "Rust", "DuckDB-WASM", "C11", "Apache Arrow", "Parquet", "Blazor WebAssembly"],
+  updated: "2026-12-07",
+  stack: [".NET 10", "Rust", "DuckDB-WASM", "C11", "Apache Arrow", "Parquet", "Blazor WebAssembly", "NuGet"],
   facts: [
     { label: "Representative workload", value: "40,000 synthetic financial records · 7.98 MB decoded JSON" },
     { label: "Dashboard data transfer", value: "1.13 MB ZSTD Parquet · 2.41 MB Brotli JSON" },
-    { label: "Deployment", value: "ASP.NET Core on IIS or Kestrel · bundled native libraries" },
+    { label: "Deployment", value: "ASP.NET Core on IIS or Kestrel · CsvToParquet package on NuGet" },
   ],
+  links: [{ label: "NuGet package", href: "https://www.nuget.org/packages/CsvToParquet" }],
   sections: [
     {
       id: "problem",
@@ -60,7 +61,29 @@ export const csvToParquet: CaseStudy = {
         },
         {
           type: "p",
-          text: "The ASP.NET Core app bundles both native libraries for Windows x64, Windows ARM64 and Linux x64. Building and publishing the API from those binaries requires the .NET SDK. The optional benchmark dashboard uses a Node build step to bundle DuckDB-WASM and its Parquet extension locally.",
+          text: "The ASP.NET Core app bundles both native libraries for Windows x64 and ARM64, Linux x64 and ARM64, and macOS ARM64. Building and publishing the API from those binaries requires the .NET SDK. The optional benchmark dashboard uses a Node build step to bundle DuckDB-WASM and its Parquet extension locally.",
+        },
+      ],
+    },
+    {
+      id: "nuget",
+      heading: "Use the converters in any .NET app",
+      blocks: [
+        {
+          type: "p",
+          text: "Both native engines are also published on NuGet as CsvToParquet, at nuget.org/packages/CsvToParquet, for .NET 8 and later. The package carries the native libraries for Windows x64 and ARM64, Linux x64 and ARM64 (glibc 2.28 or later) and macOS ARM64 (12 or later), so an app needs no Rust or C toolchain. Install it with dotnet add package CsvToParquet.",
+        },
+        {
+          type: "list",
+          items: [
+            "CsvToParquetConverter.ConvertCsv and ConvertJson convert a file to a Parquet file, memory-mapping the input.",
+            "ConvertCsvAsync and ConvertJsonAsync convert from stream to stream while the input arrives, and write the output asynchronously.",
+            "ParquetConversionOptions choose the C or Rust engine, the ZSTD level, the CSV delimiter and an optional exact schema.",
+          ],
+        },
+        {
+          type: "note",
+          text: "Each release is packed and smoke-tested on all five platforms in CI. The package is installed into a fresh app on .NET 8 and .NET 10. It is then published from GitHub Actions with nuget.org Trusted Publishing, so no long-lived API key is stored.",
         },
       ],
     },
@@ -202,6 +225,9 @@ export const csvToParquet: CaseStudy = {
     { label: "Earlier Rust conversion comparison and raw samples", path: "benchmarks/rust-comparison/README.md" },
     { label: "Raw browser and server results", path: "benchmarks/results" },
     { label: "Bundled native libraries and deployment", path: "native/README.md" },
+    { label: "NuGet package API and platforms", path: "src/CsvToParquet/README.md" },
+    { label: "Package smoke test, run on every platform in CI", path: "tests/PackageSmoke" },
+    { label: "Release workflow with Trusted Publishing", path: ".github/workflows/release.yml" },
     { label: "Test suite", path: "tests/CsvToParquet.Api.Tests" },
   ],
 };
