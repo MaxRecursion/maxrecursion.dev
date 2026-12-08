@@ -7,6 +7,8 @@ import { trackClick } from "@/lib/analytics";
 import { caseStudyJsonLd, toJsonLd } from "@/lib/structured-data";
 import { Flow } from "./Flow";
 
+const sectionNumber = (i: number) => String(i + 1).padStart(2, "0");
+
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
     case "p":
@@ -138,9 +140,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           <nav aria-label="On this page" className="mt-10 rounded-xl border border-border p-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted">On this page</p>
             <ol className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-              {study.sections.map((s) => (
+              {study.sections.map((s, i) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`} className="inline-block rounded py-1 text-muted hover:text-foreground">
+                    {study.numbered && <><span className="mr-1 font-mono text-xs text-accent">{sectionNumber(i)}</span>{" "}</>}
                     {s.heading}
                   </a>
                 </li>
@@ -148,9 +151,10 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             </ol>
           </nav>
 
-          {study.sections.map((section) => (
+          {study.sections.map((section, i) => (
             <section key={section.id} id={section.id} aria-labelledby={`${section.id}-h`} className="mt-14 scroll-mt-24">
               <h2 id={`${section.id}-h`} className="text-2xl font-semibold tracking-tight">
+                {study.numbered && <><span className="mr-2 font-mono text-base font-medium text-accent">{sectionNumber(i)}</span>{" "}</>}
                 {section.heading}
               </h2>
               <div className="mt-4 space-y-4">

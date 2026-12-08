@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "@/components/sections";
 import { csvToParquet } from "@/content/case-studies/csv-to-parquet";
+import { encryptedOpfs } from "@/content/case-studies/encrypted-opfs-webcrypto";
 import { f1Analyst } from "@/content/case-studies/f1-analyst";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
@@ -29,6 +30,7 @@ export default function BlazorPage() {
   const items = [
     { name: f1Analyst.title, path: `/case-studies/${f1Analyst.slug}` },
     { name: csvToParquet.title, path: `/case-studies/${csvToParquet.slug}` },
+    { name: encryptedOpfs.title, path: `/case-studies/${encryptedOpfs.slug}` },
   ];
   return (
     <>
@@ -73,6 +75,12 @@ export default function BlazorPage() {
           <p className="mt-4">
             <Link href={`/case-studies/${csvToParquet.slug}`} className={link}>
               Read the ASP.NET Core CSV to Parquet case study
+            </Link>
+          </p>
+          <p className="mt-8 leading-relaxed text-muted">{encryptedOpfs.summary}</p>
+          <p className="mt-4">
+            <Link href={`/case-studies/${encryptedOpfs.slug}`} className={link}>
+              Read the encrypted OPFS cache case study
             </Link>
           </p>
         </section>

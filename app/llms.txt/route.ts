@@ -37,7 +37,7 @@ ${projects.join("\n")}
 
 ## Blazor
 
-- [Blazor WebAssembly engineering](${site.url}/blazor): measured in-browser DuckDB query-engine topologies in Blazor WebAssembly, and related .NET work.
+- [Blazor WebAssembly engineering](${site.url}/blazor): measured in-browser DuckDB query-engine topologies in Blazor WebAssembly, an encrypted OPFS cache with Web Crypto, and related .NET work.
 
 ## Case studies
 
