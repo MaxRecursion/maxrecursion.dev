@@ -35,6 +35,8 @@ export type CaseStudy = {
   /** ISO date of the last substantive edit, if any. */
   updated?: string;
   facts: { label: string; value: string }[];
+  /** Number the sections in the headings and the "On this page" list. */
+  numbered?: boolean;
   /** Where to get the published project besides its source, such as a package registry. Shown beside the source link. */
   links?: { label: string; href: string }[];
   sections: Section[];

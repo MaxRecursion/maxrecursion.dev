@@ -7,7 +7,7 @@ import { collectionJsonLd, toJsonLd } from "@/lib/structured-data";
 
 const title = "Engineering case studies: Blazor, .NET, DuckDB and Parquet";
 const description =
-  "Akshay Kulkarni's engineering case studies on DuckDB in Blazor WebAssembly and streaming CSV and JSON to Parquet with .NET, Rust and C.";
+  "Akshay Kulkarni's case studies on DuckDB in Blazor WebAssembly, an encrypted OPFS cache with Web Crypto, and CSV to Parquet with .NET, Rust and C.";
 
 export const metadata: Metadata = pageMetadata({ path: "/case-studies", title, description, image: "/opengraph-image", imageAlt: "Akshay Kulkarni, Senior Software Engineer" });
 

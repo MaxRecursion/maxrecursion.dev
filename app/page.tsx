@@ -45,7 +45,7 @@ export default async function Home() {
 
         <Section id="case-studies" eyebrow="Engineering write-ups" title="Case studies">
           <p className="-mt-4 mb-8 max-w-2xl text-muted">
-            Two projects written up with their constraints, decisions and trade-offs, and with what the
+            Three projects written up with their constraints, decisions and trade-offs, and with what the
             evidence does and does not show. More on my{" "}
             <Link href="/blazor" className="text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
               Blazor WebAssembly work
@@ -58,7 +58,12 @@ export default async function Home() {
           </p>
           <div className="grid gap-6 md:grid-cols-2">
             {caseStudies.map((study, i) => (
-              <Reveal key={study.slug} delay={i * 0.08}>
+              // As with the projects, an odd last card spans the row instead of sitting alone beside a gap.
+              <Reveal
+                key={study.slug}
+                delay={(i % 2) * 0.08}
+                className={caseStudies.length % 2 === 1 && i === caseStudies.length - 1 ? "md:col-span-2" : ""}
+              >
                 <CaseStudyCard study={study} />
               </Reveal>
             ))}

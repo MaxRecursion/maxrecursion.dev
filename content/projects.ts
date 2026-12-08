@@ -26,7 +26,7 @@ export type ProjectOverride = {
 export const featured = ["irontrail", "Archeo", "ActiveAero_F1", "AutoVerse", "DataDrivenSIP", "Xposter", "DiskLens", "gitflow-studio"];
 
 /** Repos that have a write-up under /case-studies. Shown in their own section, not in the grid. */
-export const caseStudyRepos = ["CSVToParquet", "f1analyst"];
+export const caseStudyRepos = ["encrypted-opfs-webcrypto", "CSVToParquet", "f1analyst"];
 
 /** Public repos left out of the site entirely. */
 export const hidden = ["HealthVault"];
