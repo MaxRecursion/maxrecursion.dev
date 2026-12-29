@@ -64,13 +64,13 @@ export const overrides: Record<string, ProjectOverride> = {
   Archeo: {
     title: "Archeo — Codebase Archaeologist",
     description:
-      "Turn public GitHub repositories into interactive architecture maps. Trace JavaScript and TypeScript imports, explore modules and packages, and inspect source at the exact commit analyzed.",
+      "Map any public JavaScript or TypeScript codebase on GitHub. See which folders, files and packages import each other, then open the source at the exact line.",
     highlight:
-      "Deterministic source parsing ties graph connections to files and lines, with SVG export. Change impact compares branches or commits using an explicitly simulated demo, with optional self-hosted Laya decisions after operator setup.",
+      "Deterministic source parsing ties every connection to a file and line at one pinned commit, and a shared link restores the same map and selection. Change impact compares branches or commits using an explicitly simulated demo, with optional self-hosted Laya decisions after operator setup.",
     tags: ["React + Vite", "TypeScript", "React Flow", "Laya"],
-    image: "/projects/archeo.png",
+    image: "/projects/archeo-import-map.jpg",
     imageAlt:
-      "Archeo's landing page with the 'Understand any codebase' headline, a GitHub repository form and an illustrative dependency graph.",
+      "Archeo's home page: the headline 'Map any JavaScript or TypeScript codebase', a form for a GitHub repository and branch, and an example map of the imports between folders in Archeo's own source.",
     liveUrl: "https://archeo.maxrecursion.dev",
     technicalUrl: "https://github.com/MaxRecursion/Archeo/blob/main/docs/ARCHITECTURE.md",
   },
@@ -90,24 +90,24 @@ export const overrides: Record<string, ProjectOverride> = {
     description:
       "Learn how cars work through interactive lessons, quizzes and a sound lab spanning 19 production-engine presets, from inline-three to V10. Inspect moving 3D cutaways and compare firing rhythms.",
     highlight:
-      "AudioWorklet synthesis follows engine firing timing and bank exhaust routing, alongside moving pistons, valves and continuous exhaust-gas animation. Compact bento layouts, a course sidebar and instant light/dark themes keep controls and progress close at hand.",
+      "AudioWorklet synthesis follows engine firing timing and bank exhaust routing, alongside moving pistons, valves and continuous exhaust-gas animation. Each screen leads with one main action, and a lesson's 3D scene stays in view beside its explanation.",
     tags: ["React Three Fiber", "TypeScript", "Web Audio", "Playwright"],
-    image: "/projects/autoverse-sound-lab.jpg",
+    image: "/projects/autoverse-engine-lab.jpg",
     imageAlt:
-      "AutoVerse's Engine Sound Lab running a Dodge Viper V10, with a moving 3D cutaway, RPM and throttle controls, exhaust-pressure traces and course navigation in a compact bento layout.",
+      "AutoVerse's Engine Sound Lab running a Dodge Viper V10: a list of engines, speed and throttle controls, a moving 3D cylinder cutaway, engine data and exhaust-pressure traces, with the course outline at the side.",
     liveUrl: "https://autoverse.maxrecursion.dev",
     technicalUrl: "https://github.com/MaxRecursion/AutoVerse/blob/main/docs/ARCHITECTURE.md",
   },
   DataDrivenSIP: {
     title: "Tithi",
     description:
-      "Does the day of the month you start a SIP matter? For one Indian mutual fund, Tithi compares every start date from the 1st to the 28th over its full NAV history.",
+      "What is the best day of the month for your SIP, and does it matter? For any of 1,000+ Indian mutual funds, Tithi names the date with the highest return over the fund's full NAV history and shows all 28 on a calendar.",
     highlight:
-      "A nightly GitHub Actions pipeline refreshes NAV data for 1,000+ funds and solves each XIRR by bisection. The site is fully static with a prerendered page per fund, and says 'noise' when the spread is negligible.",
+      "A nightly GitHub Actions pipeline refreshes the NAV data and solves each XIRR by bisection. The site is fully static with a prerendered page per fund, and says 'Date barely matters' when the gap looks like chance.",
     tags: ["React", "TypeScript", "Data pipeline", "Playwright"],
-    image: "/projects/tithi.jpg",
+    image: "/projects/tithi-best-date.jpg",
     imageAlt:
-      "Tithi's answer for one mutual fund: 'The 24th' as the best SIP day, a 'Thin edge' verdict and three supporting figures.",
+      "Tithi's page for one mutual fund: 'The 26th' as the best SIP date, marked 'Thin edge', with three supporting figures beside a month calendar that shades each date by its return.",
     liveUrl: "https://tithi.maxrecursion.dev",
   },
   Xposter: {
