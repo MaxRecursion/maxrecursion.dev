@@ -1,48 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProjectExplorer } from "@/components/projects/ProjectExplorer";
+import { ProjectGrid } from "@/components/projects/ProjectGrid";
 import { Footer, Header } from "@/components/sections";
-import { projectCard, projectPageList } from "@/content/project-pages";
 import { site } from "@/content/site";
+import { trackClick } from "@/lib/analytics";
+import { getProjectFeed } from "@/lib/github";
 import { pageMetadata } from "@/lib/seo";
 import { collectionJsonLd, toJsonLd } from "@/lib/structured-data";
+import styles from "../home.module.css";
 
-const title = "Projects: AutoVerse, Tithi SIP planner, UNSEEN and more";
+const title = "Projects by Akshay Kulkarni (MaxRecursion)";
 const description =
-  "Projects by Akshay Kulkarni (MaxRecursion): AutoVerse car lessons, the Tithi SIP planner, UNSEEN F1 aero, Archeo, DiskLens, GitFlow Studio and more.";
+  "Explore OfficeTax, Agent ROI, Parquet Service and more. Browse finance apps, developer tools, data systems and interactive projects by Akshay Kulkarni.";
 
-export const metadata: Metadata = pageMetadata({ path: "/projects", title, description, image: "/opengraph-image", imageAlt: "Akshay Kulkarni, Senior Software Engineer" });
+export const metadata: Metadata = pageMetadata({
+  path: "/projects", title, description, image: "/opengraph-image", imageAlt: "Akshay Kulkarni, Senior Software Engineer",
+});
 
-export default function ProjectsPage() {
-  const items = projectPageList.map((p) => ({ name: projectCard(p.repo).title ?? p.repo, path: `/projects/${p.slug}` }));
+export default async function ProjectsPage() {
+  const { featured, others } = await getProjectFeed();
+  const items = featured.map((p) => ({ name: p.title, path: p.page ?? p.url }));
   return (
-    <>
+    <div className={styles.home}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(collectionJsonLd({ path: "/projects", name: "Projects", description, items })) }}
       />
       <Header />
-      <main id="main" className="mx-auto max-w-3xl px-6 pb-24 pt-28 sm:pt-32">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Selected work</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Projects by {site.name}</h1>
-        <p className="mt-5 text-lg leading-relaxed text-muted">
-          Things I build outside my day job as a senior .NET and Blazor engineer: interactive 3D explainers, a SIP
-          planner for Indian mutual funds, native macOS apps and developer tools. Each links to the live app and its
-          source on GitHub.
-        </p>
-        <ul className="mt-10 space-y-6">
-          {projectPageList.map((p) => (
-            <li key={p.slug} className="rounded-2xl border border-border bg-surface p-6">
-              <h2 className="text-xl font-semibold tracking-tight">
-                <Link href={`/projects/${p.slug}`} className="rounded hover:text-accent">
-                  {p.title}
-                </Link>
-              </h2>
-              <p className="mt-2 leading-relaxed text-muted">{p.description}</p>
-            </li>
-          ))}
-        </ul>
+      <main id="main" className={styles.archive}>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{site.name} / {site.handle}</p>
+        <h1>All projects</h1>
+        <ProjectExplorer projects={featured} archive />
+        <section id="repositories" aria-labelledby="more-projects" className="mt-16 scroll-mt-24">
+          <h2 id="more-projects" className="mb-6 text-2xl font-medium tracking-tight">More on GitHub</h2>
+          {others.length > 0 && <ProjectGrid projects={others} />}
+          <div className="flex flex-wrap gap-x-8 gap-y-1 border-t border-border pt-4 text-sm text-accent">
+            <a href={site.links.github} target="_blank" rel="noreferrer noopener"
+              className="py-3 hover:underline" {...trackClick({ name: "social_click", params: { platform: "github" } })}>
+              {site.handle} on GitHub ↗<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <Link href="/case-studies" className="py-3 hover:underline">Engineering case studies →</Link>
+          </div>
+        </section>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,44 +1,114 @@
+export const topics = ["Finance", "Developer tools", "Data systems", "Interactive"] as const;
+export type Topic = (typeof topics)[number];
+
 export type ProjectOverride = {
   title?: string;
-  /** Include this curated project even when it is absent from the public GitHub feed. */
+  topic?: Topic;
+  status?: string;
+  /** Include this project even when absent from the public GitHub feed. */
   standalone?: boolean;
-  /** What it is and the problem it solves. */
   description?: string;
-  /** The most interesting engineering characteristic, stated only where the repo supports it. */
-  highlight?: string;
-  /** Four at most; a concise stack, not a badge wall. */
   tags?: string[];
-  /** Path under /public. Without one, `flow` (if set) or a plain panel is drawn. */
   image?: string;
-  /** Alt text for `image`: says what the screenshot shows. */
   imageAlt?: string;
-  /** Pipeline stages drawn instead of a screenshot when the project has none. */
-  flow?: { label: string; steps: string[] };
-  /** Live site or download; wins over the GitHub Pages URL and the repo's homepage field. */
   liveUrl?: string;
-  /** Button label for `liveUrl`. Defaults to "Live demo". */
   liveLabel?: string;
-  /** Source-backed architecture or integration notes. */
   technicalUrl?: string;
+  /** A public branch or pull request, when the default branch has only a README. */
+  sourceUrl?: string;
+  sourceLabel?: string;
+  /** Two implementations can share a page while keeping both source links. */
+  alternative?: { repo: string; label: string };
 };
 
-/** Featured projects, in display order. */
-export const featured = ["irontrail", "Archeo", "ActiveAero_F1", "AutoVerse", "DataDrivenSIP", "Xposter", "DiskLens", "gitflow-studio"];
+export const highlights = [
+  "officetax", "agentROI", "ActiveAero_F1",
+  "parquet-service-net10", "Archeo", "PulseOps",
+];
 
-/** Repos that have a write-up under /case-studies. Shown in their own section, not in the grid. */
+/** Display order for the full collection and each topic. */
+export const featured = [
+  ...highlights,
+  "encrypted-opfs-duckdb", "DataDrivenSIP", "AutoVerse",
+  "gitflow-studio", "irontrail", "DiskLens",
+  "Xposter", "SirenFlasher", "maxrecursion.dev",
+];
+
 export const caseStudyRepos = ["encrypted-opfs-webcrypto", "CSVToParquet", "f1analyst"];
-
-/** Public repos left out of the site entirely. */
 export const hidden = ["HealthVault"];
 
 export const overrides: Record<string, ProjectOverride> = {
+  officetax: {
+    title: "OfficeTax",
+    topic: "Finance",
+    description: "How much of a raise survives the commute? Compare two jobs in cash, travel time and hours worked.",
+    tags: ["React", "TypeScript", "Vite"],
+    image: "/projects/officetax.jpg",
+    imageAlt: "OfficeTax compares two job offers and shows how travel costs and time change the value of a raise.",
+    liveUrl: "https://officetax.vercel.app",
+    liveLabel: "Compare offers",
+  },
+  agentROI: {
+    title: "Agent ROI",
+    topic: "Developer tools",
+    status: "In development",
+    description: "Replay your AI coding workload on a Mac to see whether one subscription could cover it within budget.",
+    tags: ["Swift", "SwiftUI", "SwiftData", "macOS"],
+    image: "/projects/agent-roi.png",
+    imageAlt: "Agent ROI uses fictional sample data to compare four subscriptions with one plan and show estimated savings.",
+    sourceUrl: "https://github.com/MaxRecursion/agentROI/pull/1",
+    sourceLabel: "View PR",
+  },
+  "parquet-service-net10": {
+    title: "Parquet Service",
+    topic: "Data systems",
+    description: "Compare C# and Python services that queue spreadsheet and CSV uploads and convert each file to Parquet.",
+    tags: [".NET 10", "FastAPI", "RabbitMQ", "PostgreSQL"],
+    image: "/projects/parquet-service.svg",
+    imageAlt: "File uploads pass through a queue to a worker that writes a Parquet file.",
+    sourceLabel: ".NET",
+    alternative: { repo: "parquet-service", label: "FastAPI" },
+    technicalUrl: "https://github.com/MaxRecursion/parquet-service-net10/blob/main/docs/architecture.md",
+  },
+  "encrypted-opfs-duckdb": {
+    title: "Encrypted Parquet",
+    topic: "Data systems",
+    description: "Measure what it costs to decrypt Parquet a page at a time as DuckDB queries a million rows in the browser.",
+    tags: ["Blazor", "DuckDB-Wasm", "OPFS", "Parquet"],
+    image: "/projects/encrypted-parquet.png",
+    imageAlt: "The Blazor benchmark compares ways to run queries on a local Parquet file.",
+    technicalUrl: "https://github.com/MaxRecursion/encrypted-opfs-duckdb/blob/main/docs/results.md",
+  },
+  PulseOps: {
+    topic: "Data systems",
+    description: "Trace a slow Blazor startup or a failed request from the browser session to the service that handled it.",
+    tags: [".NET 10", "Blazor", "SQLite"],
+    image: "/projects/pulseops.svg",
+    imageAlt: "A pulse and timing traces illustrate how PulseOps tracks a request.",
+    technicalUrl: "https://github.com/MaxRecursion/PulseOps/blob/main/docs/Telemetry.md",
+  },
+  SirenFlasher: {
+    topic: "Interactive",
+    description: "A mobile experiment that pairs a looping ambulance siren with a red and white flashing display.",
+    tags: ["React Native", "Expo", "JavaScript"],
+    image: "/projects/siren-flasher.svg",
+    imageAlt: "A red beacon surrounded by sound waves.",
+    liveUrl: "https://maxrecursion.github.io/SirenFlasher/",
+    liveLabel: "App info",
+    sourceUrl: "https://github.com/MaxRecursion/SirenFlasher/tree/master",
+  },
+  "maxrecursion.dev": {
+    topic: "Interactive",
+    description: "This site’s desert follows the clock in Pune. Wind scatters sand and a seismograph picks up movement under the dunes.",
+    tags: ["Next.js", "TypeScript", "Canvas 2D"],
+    image: "/projects/portfolio.jpg",
+    imageAlt: "The MaxRecursion homepage at dusk with an eclipse over the dunes.",
+  },
   irontrail: {
-    title: "IRONTRAIL — Ojas’s Monster Rally",
+    title: "IRONTRAIL",
     standalone: true,
-    description:
-      "A red-and-black monster-truck adventure made for Ojas. Race ten tracks, charge nitro through jumps and roadside smashes, stop a giant with one cannon shot, and challenge Iron Maw.",
-    highlight:
-      "Physical suspension and vehicle collisions at a fixed 120 Hz, interpolated Canvas rendering, slow-motion cannon shots, synthesized music, ghost replays and upgrades — in one offline HTML file. Picture controls and live star goals support touch, keyboard and gamepad.",
+    topic: "Interactive",
+    description: "Race ten tracks in Ojas’s Monster Rally. Charge nitro on jumps and take on Iron Maw, all in one offline file.",
     tags: ["JavaScript", "Canvas 2D", "Planck.js", "Web Audio"],
     image: "/projects/irontrail-redline.jpg",
     imageAlt:
@@ -49,10 +119,9 @@ export const overrides: Record<string, ProjectOverride> = {
   },
   "gitflow-studio": {
     title: "GitFlow Studio",
-    description:
-      "A native macOS Git client with an editable three-way merge workspace. Stage individual lines, manage branches and worktrees, and resolve merge, rebase, cherry-pick and revert conflicts visually.",
-    highlight:
-      "SwiftUI and TextKit 2 over installed Git, with 79 core tests, native UI regression coverage on Apple Silicon and Intel, and real Instruments captures. Engineering preview; Developer ID signing and notarization are pending.",
+    status: "Preview",
+    topic: "Developer tools",
+    description: "Resolve Git conflicts in a three-way editor on macOS. Compare both changes as you edit the merged file.",
     tags: ["Swift 6", "SwiftUI", "AppKit", "Git CLI"],
     image: "/projects/gitflow-studio.jpg",
     imageAlt:
@@ -62,70 +131,59 @@ export const overrides: Record<string, ProjectOverride> = {
     technicalUrl: "https://github.com/MaxRecursion/gitflow-studio/blob/main/ARCHITECTURE.md",
   },
   Archeo: {
-    title: "Archeo — Codebase Archaeologist",
-    description:
-      "Map any public JavaScript or TypeScript codebase on GitHub. See which folders, files and packages import each other, then open the source at the exact line.",
-    highlight:
-      "Deterministic source parsing ties every connection to a file and line at one pinned commit, and a shared link restores the same map and selection. Change impact compares branches or commits using an explicitly simulated demo, with optional self-hosted Laya decisions after operator setup.",
+    topic: "Developer tools",
+    description: "Map imports in a public JavaScript or TypeScript repo. Follow any connection to the exact line of code.",
     tags: ["React + Vite", "TypeScript", "React Flow", "Laya"],
     image: "/projects/archeo-import-map.jpg",
     imageAlt:
       "Archeo's home page: the headline 'Map any JavaScript or TypeScript codebase', a form for a GitHub repository and branch, and an example map of the imports between folders in Archeo's own source.",
     liveUrl: "https://archeo.maxrecursion.dev",
+    liveLabel: "Map a repo",
     technicalUrl: "https://github.com/MaxRecursion/Archeo/blob/main/docs/ARCHITECTURE.md",
   },
   ActiveAero_F1: {
     title: "UNSEEN",
-    description:
-      "An interactive 3D explainer of a 2026 Formula 1 car. Change speed, wing mode or ride height and watch downforce, drag, power and energy respond live.",
-    highlight:
-      "Six stations driven by documented physics models kept separate from the Three.js scene. Unpublished quantities are labelled as estimates, and a procedural car loads if the model fails.",
+    topic: "Interactive",
+    description: "Change the wing mode, speed and ride height of a 3D Formula 1 car and watch drag and downforce change.",
     tags: ["Three.js", "TypeScript", "WebGL 2", "Vitest"],
     image: "/projects/unseen.jpg",
     imageAlt:
       "UNSEEN's downforce station: a 3D Formula 1 car on a rolling road with force readouts, a speed slider and a force-versus-speed chart.",
     liveUrl: "https://unseen.maxrecursion.dev",
+    liveLabel: "Explore the car",
   },
   AutoVerse: {
-    description:
-      "Learn how cars work through interactive lessons, quizzes and a sound lab spanning 19 production-engine presets, from inline-three to V10. Inspect moving 3D cutaways and compare firing rhythms.",
-    highlight:
-      "AudioWorklet synthesis follows engine firing timing and bank exhaust routing, alongside moving pistons, valves and continuous exhaust-gas animation. Each screen leads with one main action, and a lesson's 3D scene stays in view beside its explanation.",
+    topic: "Interactive",
+    description: "Look inside a running engine. Compare the sound and movement of 19 engines, from an inline-three to a V10.",
     tags: ["React Three Fiber", "TypeScript", "Web Audio", "Playwright"],
     image: "/projects/autoverse-engine-lab.jpg",
     imageAlt:
       "AutoVerse's Engine Sound Lab running a Dodge Viper V10: a list of engines, speed and throttle controls, a moving 3D cylinder cutaway, engine data and exhaust-pressure traces, with the course outline at the side.",
     liveUrl: "https://autoverse.maxrecursion.dev",
+    liveLabel: "Try the lab",
     technicalUrl: "https://github.com/MaxRecursion/AutoVerse/blob/main/docs/ARCHITECTURE.md",
   },
   DataDrivenSIP: {
     title: "Tithi",
-    description:
-      "What is the best day of the month for your SIP, and does it matter? For any of 1,000+ Indian mutual funds, Tithi names the date with the highest return over the fund's full NAV history and shows all 28 on a calendar.",
-    highlight:
-      "A nightly GitHub Actions pipeline refreshes the NAV data and solves each XIRR by bisection. The site is fully static with a prerendered page per fund, and says 'Date barely matters' when the gap looks like chance.",
+    topic: "Finance",
+    description: "Does your SIP date matter? Compare the historical returns for 28 monthly investment dates in an Indian mutual fund.",
     tags: ["React", "TypeScript", "Data pipeline", "Playwright"],
     image: "/projects/tithi-best-date.jpg",
     imageAlt:
       "Tithi's page for one mutual fund: 'The 26th' as the best SIP date, marked 'Thin edge', with three supporting figures beside a month calendar that shades each date by its return.",
     liveUrl: "https://tithi.maxrecursion.dev",
+    liveLabel: "Compare dates",
   },
   Xposter: {
-    description:
-      "A local automation system for X: scheduled timeline scraping, scoring and filtering, LLM-drafted replies and posts, and a dashboard with phone notifications.",
-    highlight:
-      "Playwright ingest feeding a scoring pipeline, optional RAG context from Voyage embeddings, and a single SQLite database behind a local dashboard, covered by a Vitest suite.",
+    topic: "Developer tools",
+    description: "A local dashboard that ranks posts from an X timeline, drafts replies with an LLM and sends phone alerts.",
     tags: ["TypeScript", "Playwright", "SQLite", "RAG"],
-    flow: {
-      label: "Reply pipeline, 5× a day",
-      steps: ["Scrape timeline", "Filter and score", "Draft with an LLM", "Notify or post"],
-    },
+    image: "/projects/xposter.svg",
+    imageAlt: "Timeline posts are filtered and ranked to produce a draft reply.",
   },
   DiskLens: {
-    description:
-      "A native macOS disk-space analyzer for developer machines: an interactive treemap and cleanup recommendations that nothing acts on without a preview and an explicit approval.",
-    highlight:
-      "Scans are read-only and attribute every byte to exactly one category, with reclaimable-space estimates that account for APFS clones and hard links.",
+    topic: "Developer tools",
+    description: "Find what’s using space on your Mac. Inspect a treemap, preview a cleanup and approve each change.",
     tags: ["Swift", "SwiftUI", "APFS", "CLI"],
     image: "/projects/disklens.jpg",
     imageAlt:

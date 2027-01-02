@@ -45,20 +45,23 @@ export function Section({
   id,
   eyebrow,
   title,
+  action,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: string;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section data-portfolio-section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-5xl scroll-mt-20 px-6 py-16 sm:py-24">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {title}
-      </h2>
-      <div className="mt-10">{children}</div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4">
+        <h2 id={`${id}-title`} className="tracking-tight">{title}</h2>
+        {action}
+      </div>
+      <div className="mt-5 sm:mt-8">{children}</div>
     </section>
   );
 }
@@ -69,6 +72,7 @@ export function Footer() {
       {/* Site-wide links to every project and topic page, so each is one click from anywhere. */}
       <nav aria-label="Site" className="mx-auto max-w-5xl px-6 pt-8 text-sm">
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-muted">
+          <li><Link href="/projects" className="inline-block py-1 text-foreground hover:text-accent">All projects</Link></li>
           {projectPageList.map((p) => (
             <li key={p.slug}>
               <Link href={`/projects/${p.slug}`} className="inline-block py-1 hover:text-foreground">

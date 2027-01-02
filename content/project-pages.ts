@@ -9,6 +9,8 @@ export type ProjectPage = {
   slug: string;
   /** <title> before the site suffix; 60 characters or fewer with the suffix where possible. */
   title: string;
+  /** Compact name for links to the detail page. */
+  shortTitle?: string;
   /** Meta description, 155 characters or fewer so Google shows it whole. */
   description: string;
   /** Lead paragraph under the H1. */
@@ -24,6 +26,107 @@ export type ProjectPage = {
 };
 
 export const projectPages: Record<string, ProjectPage> = {
+  officetax: {
+    slug: "officetax",
+    title: "OfficeTax — Is the raise worth the commute?",
+    shortTitle: "OfficeTax",
+    description:
+      "Compare remote, hybrid and office job offers. OfficeTax shows how much of a raise survives the commute and what salary would let you break even.",
+    lead: "A job offer pays more, but now you’ll spend three days a week in the office. How much of that raise will you keep, and how many hours will you spend getting there?",
+    about: [
+      "Enter take-home pay, bonuses and a weekly schedule for each job. OfficeTax subtracts travel, parking, meals and other office costs from yearly income. It also converts time on the road into working days.",
+      "Set a value for an hour of your time to see a second break-even salary alongside the cash calculation. Change the number of office days to see how much a more flexible schedule would be worth.",
+    ],
+    features: [
+      "Effective hourly pay including travel time",
+      "Minimum raise and monthly pay needed to break even",
+      "Fuel, cab fare and public transit costs",
+      "Saved scenarios and shareable comparisons",
+    ],
+    category: "FinanceApplication",
+    operatingSystem: "Web browser",
+    free: true,
+  },
+  agentROI: {
+    slug: "agent-roi",
+    title: "Agent ROI — AI coding costs on Mac",
+    shortTitle: "Agent ROI",
+    description:
+      "Agent ROI is a Mac app in development that compares AI coding subscriptions against your usage, plan limits and monthly budget.",
+    lead: "Could one subscription cover the coding work you split across several AI tools? Agent ROI is a native Mac app in development that compares your usage with each plan’s limits.",
+    about: [
+      "Start with sample data or choose which usage sources to connect. For Claude Code, the app reads token counts, model names, timestamps and session IDs. It skips prompts, replies and code.",
+      "Agent ROI replays the workload against candidate plans and estimates spending in rupees. If part of the workload is unknown, it leaves the question of coverage open.",
+    ],
+    features: [
+      "Monthly costs and projected annual savings",
+      "Usage history and a menu bar summary",
+      "Weekly price checks and alerts for plan changes",
+      "Local storage with SwiftData",
+    ],
+    category: "DeveloperApplication",
+    operatingSystem: "macOS",
+  },
+  PulseOps: {
+    slug: "pulseops",
+    title: "PulseOps — Blazor app monitoring",
+    shortTitle: "PulseOps",
+    description:
+      "Trace slow starts, failed requests and incidents in Blazor WebAssembly apps with PulseOps, a self-hosted monitoring dashboard built on .NET and SQLite.",
+    lead: "When a report fails in a Blazor WebAssembly app, PulseOps lets you open the browser session, follow the request to the failing service and see when it recovered.",
+    about: [
+      "The browser SDK records startup milestones, navigation, network requests and operations you choose to track. A local demo lets you run a report twice, once successfully and once with an HTTP 503, then inspect both traces.",
+      "One ASP.NET Core process can serve the dashboard, collect events and run background checks. SQLite keeps the data on the host.",
+    ],
+    features: [
+      "Browser startup timings and Web Vitals",
+      "Session history, request traces and exceptions",
+      "Incident detection, acknowledgement and recovery",
+      "Email and webhook notifications",
+    ],
+    category: "DeveloperApplication",
+    operatingSystem: "Web browser",
+  },
+  "encrypted-opfs-duckdb": {
+    slug: "encrypted-parquet",
+    title: "Encrypted Parquet in the browser",
+    shortTitle: "Encrypted Parquet",
+    description:
+      "A Blazor experiment measures how much time DuckDB-Wasm spends decrypting Parquet pages during a query and when loading the data into memory pays off.",
+    lead: "How much does it cost to query an encrypted file in the browser? This Blazor experiment measures the trade-off between decrypting pages on demand and loading a table into memory once.",
+    about: [
+      "The server encrypts the Parquet file before download. The browser saves it unchanged in the Origin Private File System (OPFS). DuckDB-Wasm decrypts the pages each query reads, leaving the file on disk encrypted.",
+      "In Chromium on an Apple M4, a query that grouped totals by currency and ranked the top ten accounts took 186 ms on a million synthetic rows. Loading the table into memory took 282 ms up front and brought the same query down to 32 ms.",
+    ],
+    features: [
+      "Server-side Parquet modular encryption",
+      "Benchmarks for single-column and full-table scans",
+      "Comparison with a browser cache encrypted using Web Crypto",
+      "Step-by-step Blazor integration guide",
+    ],
+    category: "DeveloperApplication",
+    operatingSystem: "Web browser",
+  },
+  "parquet-service-net10": {
+    slug: "parquet-service",
+    title: "Parquet Service in .NET 10 and FastAPI",
+    shortTitle: "Parquet Service",
+    description:
+      "Compare two implementations of a file conversion API. Both queue uploads with RabbitMQ, track jobs in PostgreSQL and return one Parquet file per job.",
+    lead: "Upload a spreadsheet, check the job status and download a Parquet file. Two prototypes implement the same workflow, one in C# with ASP.NET Core and one in Python with FastAPI.",
+    about: [
+      "What happens if the queue goes offline during an upload? Both APIs store the file in S3 and commit the job and its outgoing message together in PostgreSQL. The client can check the job before RabbitMQ comes back online.",
+      "A background process sends pending messages to the queue and recovers stalled jobs. Each worker claims a job before it starts, so a duplicate message can’t overwrite a completed conversion.",
+    ],
+    features: [
+      "CSV, XLSX and JSON-wrapped CSV inputs",
+      "Separate processes for uploads and conversion",
+      "Retries for temporary failures and expired worker leases",
+      "Local demos with Docker Compose or Kubernetes",
+    ],
+    category: "DeveloperApplication",
+    operatingSystem: "Linux",
+  },
   AutoVerse: {
     slug: "autoverse",
     title: "AutoVerse: 3D engine sound lab and car lessons",
@@ -58,10 +161,10 @@ export const projectPages: Record<string, ProjectPage> = {
     about: [
       "A SIP (systematic investment plan) invests a fixed amount in a mutual fund on the same date every month. Advice about the best SIP date is common; evidence is not. Tithi runs the same monthly SIP on each of the 28 possible dates, computes the XIRR for each, and shows which date did best and by how much.",
       "Each fund page opens with one answer: the best date, how much weight it deserves, and the gap between the best and worst dates. A month calendar beside it shows every date's XIRR, and picking the date you already use compares it with the best one. When the gap looks like chance, the page says 'Date barely matters'.",
-      "A nightly GitHub Actions pipeline refreshes NAV data for more than 1,000 funds and solves each XIRR by bisection. The site itself is fully static, with a prerendered page per fund.",
+      "A nightly GitHub Actions pipeline refreshes each fund’s NAV history and calculates returns. It also ranks dates over rolling three-year periods to show how consistently a date performed.",
     ],
     features: [
-      "SIP date comparison for 1,000+ Indian mutual funds",
+      "Historical SIP date comparisons for Indian mutual funds",
       "XIRR for every date from the 1st to the 28th, on a month calendar",
       "Compares the date you already use with the best one",
       "Uses each fund's full NAV history, refreshed nightly",
@@ -195,8 +298,8 @@ export const projectPageList: ProjectPageEntry[] = featured.flatMap((repo) =>
 
 export const projectPageBySlug = (slug: string) => projectPageList.find((p) => p.slug === slug);
 
-/** Short link text that keeps the search phrase: the page title before its colon ("Tithi SIP planner"). */
-export const projectLinkText = (p: ProjectPage) => p.title.split(":")[0];
+/** Older entries use the part of the title before the colon as the link text. */
+export const projectLinkText = (p: ProjectPage) => p.shortTitle ?? p.title.split(":")[0];
 
 /** Display name, live URL and the rest of the curated card data for a detail page. */
 export const projectCard = (repo: string) => overrides[repo] ?? {};

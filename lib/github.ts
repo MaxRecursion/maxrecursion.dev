@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { projectPages } from "@/content/project-pages";
-import { caseStudyRepos, featured, hidden, overrides } from "@/content/projects";
+import { caseStudyRepos, featured, hidden, overrides, type ProjectOverride } from "@/content/projects";
 import { site } from "@/content/site";
 
 type GitHubRepo = {
@@ -18,24 +18,16 @@ type GitHubRepo = {
   pushed_at: string;
 };
 
-export type Project = {
+export type Project = ProjectOverride & {
   name: string;
   title: string;
   description: string;
-  highlight?: string;
   url: string;
-  liveUrl?: string;
   liveLabel: string;
-  technicalUrl?: string;
   language?: string;
   tags: string[];
   stars: number;
   pushedAt?: string;
-  featured: boolean;
-  image?: string;
-  imageAlt?: string;
-  flow?: { label: string; steps: string[] };
-  /** This site's detail page for the project, when it has one. */
   page?: string;
 };
 
@@ -59,26 +51,22 @@ function liveUrlFor(repo: GitHubRepo): string | undefined {
   }
 }
 
-function toProject(repo: GitHubRepo): Project {
-  const o = overrides[repo.name] ?? {};
+function toProject(name: string, repo?: GitHubRepo): Project {
+  const o = overrides[name] ?? {};
   return {
-    name: repo.name,
-    title: o.title ?? repo.name,
-    description: o.description ?? repo.description ?? "",
-    highlight: o.highlight,
-    url: repo.html_url,
-    liveUrl: o.liveUrl ?? liveUrlFor(repo),
+    ...o,
+    name,
+    title: o.title ?? name,
+    description: o.description ?? repo?.description ?? "",
+    url: o.sourceUrl ?? repo?.html_url ?? repoUrl(name),
+    // The site itself already has a home link in the primary navigation.
+    liveUrl: o.liveUrl ?? (repo && name !== "maxrecursion.dev" ? liveUrlFor(repo) : undefined),
     liveLabel: o.liveLabel ?? "Live demo",
-    technicalUrl: o.technicalUrl,
-    language: repo.language ?? undefined,
-    tags: o.tags ?? (repo.topics ?? []).slice(0, 4),
-    stars: repo.stargazers_count,
-    pushedAt: repo.pushed_at,
-    featured: featured.includes(repo.name),
-    image: o.image,
-    imageAlt: o.imageAlt,
-    flow: o.flow,
-    page: pageFor(repo.name),
+    language: repo?.language ?? undefined,
+    tags: o.tags ?? (repo?.topics ?? []).slice(0, 4),
+    stars: repo?.stargazers_count ?? 0,
+    pushedAt: repo?.pushed_at,
+    page: pageFor(name),
   };
 }
 
@@ -114,36 +102,12 @@ async function fetchProjects(): Promise<FetchResult> {
       ok: true,
       projects: repos
         .filter((r) => !r.fork && !r.archived && !r.private && !hidden.includes(r.name))
-        .map(toProject),
+        .map((r) => toProject(r.name, r)),
     };
   } catch (error) {
     cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
     return { ok: false, reason: error instanceof Error ? error.message : "unknown error" };
   }
-}
-
-/** The featured projects from site config alone, for when GitHub can't be reached. */
-function fallbackProjects(): Project[] {
-  return featured.map((name) => {
-    const o = overrides[name] ?? {};
-    return {
-      name,
-      title: o.title ?? name,
-      description: o.description ?? "",
-      highlight: o.highlight,
-      url: repoUrl(name),
-      liveUrl: o.liveUrl,
-      liveLabel: o.liveLabel ?? "Live demo",
-      technicalUrl: o.technicalUrl,
-      tags: o.tags ?? [],
-      stars: 0,
-      featured: true,
-      image: o.image,
-      imageAlt: o.imageAlt,
-      flow: o.flow,
-      page: pageFor(name),
-    };
-  });
 }
 
 export type ProjectFeed = {
@@ -160,17 +124,22 @@ export async function getProjectFeed(): Promise<ProjectFeed> {
   const result = await fetchProjects();
   const degraded = !result.ok;
   if (!result.ok) console.error(`[projects] GitHub feed unavailable, using the curated list: ${result.reason}`);
-  const projects = result.ok ? result.projects : fallbackProjects();
+  const projects = result.ok ? result.projects : featured.map((name) => toProject(name));
   const byName = new Map(projects.map((p) => [p.name, p]));
-  // Keep curated projects visible while the public GitHub feed catches up.
-  for (const project of fallbackProjects()) {
-    if (overrides[project.name]?.standalone && !byName.has(project.name)) {
-      byName.set(project.name, project);
+  const curated: Project[] = [];
+  const listed = new Set(caseStudyRepos);
+  for (const name of featured) {
+    const project = byName.get(name) ?? (overrides[name]?.standalone ? toProject(name) : undefined);
+    if (!project) continue;
+    listed.add(name);
+    const alternative = project.alternative;
+    if (alternative && (degraded || byName.has(alternative.repo))) {
+      listed.add(alternative.repo);
+      curated.push(project);
+    } else {
+      curated.push({ ...project, alternative: undefined });
     }
   }
-  const featuredProjects = featured.flatMap((name) => byName.get(name) ?? []);
-  const others = degraded
-    ? []
-    : projects.filter((p) => !featured.includes(p.name) && !caseStudyRepos.includes(p.name));
-  return { featured: featuredProjects, others, degraded };
+  const others = projects.filter((project) => !listed.has(project.name));
+  return { featured: curated, others, degraded };
 }

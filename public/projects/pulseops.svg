@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="bg" cx=".54" cy=".49" r=".63">
+      <stop stop-color="#08483d"/><stop offset=".58" stop-color="#07312d"/><stop offset="1" stop-color="#091b1d"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" y="25">
+      <path d="M0 40V0H40" fill="none" stroke="#56ffd7" stroke-opacity=".19"/>
+      <circle r="1.7" fill="#7cffdb" fill-opacity=".38"/>
+    </pattern>
+    <linearGradient id="trace">
+      <stop stop-color="#23c9a2" stop-opacity="0"/><stop offset=".16" stop-color="#46f1bf"/>
+      <stop offset=".72" stop-color="#8bffdb"/><stop offset="1" stop-color="#defef7"/>
+    </linearGradient>
+    <filter id="glow" x="-.3" y="-.7" width="1.6" height="2.4">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <path id="pulse" d="M-10 225H40Q50 225 58 202L76 142 93 267 108 231Q111 225 118 225H140C162 225 160 186 189 186S219 225 242 225H294C311 225 310 207 329 207S349 225 360 225H371L384 245 408 76 437 308 456 225H490C515 225 512 166 548 166S583 225 610 225H680"/>
+    <path id="traceA" d="M0 114H58V85H123L131 71 139 94 148 85H207V114H263V85H310L319 71 328 94 337 85H384V114H439V85H506L515 71 524 94 533 85H600V114H696V85H800"/>
+    <path id="traceB" d="M0 363C42 363 39 324 80 324S122 363 160 363 202 343 240 343 282 363 320 363 362 338 400 338 442 363 480 363 522 323 560 323 602 363 640 363 682 341 720 341 764 363 800 363"/>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <g stroke="#49e8bb" fill="none" stroke-linejoin="round">
+    <use xlink:href="#traceA" stroke-width="2.5" opacity=".37"/>
+    <use xlink:href="#traceB" stroke-width="3" opacity=".48"/>
+    <path d="M680 0V450M0 225H800" stroke-dasharray="5 7" stroke-width="2" opacity=".45"/>
+    <use xlink:href="#pulse" stroke-width="13" filter="url(#glow)" opacity=".7"/>
+    <use xlink:href="#pulse" stroke="url(#trace)" stroke-width="6.5"/>
+    <circle cx="680" cy="225" r="32" stroke-width="2.5" opacity=".68"/>
+    <circle cx="680" cy="225" r="18" fill="#68ffcc" filter="url(#glow)"/>
+    <circle cx="680" cy="225" r="10" fill="#effffd"/>
+  </g>
+</svg>

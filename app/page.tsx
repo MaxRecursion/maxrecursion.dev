@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { CaseStudyCard } from "@/components/case-study/CaseStudyCard";
 import { Hero } from "@/components/hero/Hero";
-import { FeaturedCard } from "@/components/projects/FeaturedCard";
-import { ProjectGrid } from "@/components/projects/ProjectGrid";
+import { ProjectExplorer } from "@/components/projects/ProjectExplorer";
 import { Reveal } from "@/components/Reveal";
 import { TaglineReveal } from "@/components/TaglineReveal";
 import { Footer, Header, Section } from "@/components/sections";
@@ -14,10 +13,7 @@ import { homeJsonLd, toJsonLd } from "@/lib/structured-data";
 import styles from "./home.module.css";
 
 export default async function Home() {
-  const { featured, others } = await getProjectFeed();
-  // An odd last card spans the row instead of sitting alone beside a gap.
-  const oddCount = featured.length % 2 === 1;
-
+  const { featured } = await getProjectFeed();
 
   return (
     <div className={styles.home}>
@@ -30,64 +26,39 @@ export default async function Home() {
         <Hero />
         <TaglineReveal eyebrow={site.tagline} text={site.hero.statement} />
 
-        <Section id="projects" eyebrow="Selected work" title="Projects">
-          <div className="grid gap-6 md:grid-cols-2">
-            {featured.map((p, i) => {
-              const wide = oddCount && i === featured.length - 1;
-              return (
-                <Reveal key={p.name} delay={(i % 2) * 0.08} className={wide ? "md:col-span-2" : ""}>
-                  <FeaturedCard project={p} wide={wide} />
-                </Reveal>
-              );
-            })}
+        <Section
+          id="projects"
+          eyebrow="Selected work"
+          title="Projects"
+          action={
+            <Link href="/projects" className="inline-flex min-h-11 items-center gap-3 text-sm text-accent hover:text-foreground">
+              All {featured.length} projects <span aria-hidden="true" className="text-lg">→</span>
+            </Link>
+          }
+        >
+          <ProjectExplorer projects={featured} />
+          <div id="repositories" className="mt-6 flex flex-wrap items-center gap-x-8 text-sm text-accent">
+            <Link href="/projects" className="py-3 hover:underline">Search all projects →</Link>
+            <a href={site.links.github} target="_blank" rel="noreferrer noopener" className="py-3 hover:underline"
+              {...trackClick({ name: "social_click", params: { platform: "github" } })}>
+              {site.handle} on GitHub ↗<span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
         </Section>
 
-        <Section id="case-studies" eyebrow="Engineering write-ups" title="Case studies">
-          <p className="-mt-4 mb-8 max-w-2xl text-muted">
-            Three projects written up with their constraints, decisions and trade-offs, and with what the
-            evidence does and does not show. More on my{" "}
-            <Link href="/blazor" className="text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
-              Blazor WebAssembly work
-            </Link>
-            , or{" "}
-            <Link href="/case-studies" className="text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
-              all case studies
-            </Link>
-            .
-          </p>
-          <div className="grid gap-6 md:grid-cols-2">
+        <Section id="case-studies" eyebrow="Engineering notes" title="Case studies">
+          <div className="grid gap-5 lg:grid-cols-3">
             {caseStudies.map((study, i) => (
-              // As with the projects, an odd last card spans the row instead of sitting alone beside a gap.
-              <Reveal
-                key={study.slug}
-                delay={(i % 2) * 0.08}
-                className={caseStudies.length % 2 === 1 && i === caseStudies.length - 1 ? "md:col-span-2" : ""}
-              >
+              <Reveal key={study.slug} delay={i * 0.06}>
                 <CaseStudyCard study={study} />
               </Reveal>
             ))}
           </div>
+          <div className="mt-7 flex flex-wrap gap-x-8 gap-y-1 text-sm text-accent">
+            <Link href="/case-studies" className="py-3 hover:underline">All case studies →</Link>
+            <Link href="/blazor" className="py-3 hover:underline">Blazor WebAssembly work →</Link>
+          </div>
         </Section>
-
-        {others.length > 0 && (
-          <Section id="repositories" eyebrow="Repositories" title="Everything else on GitHub">
-            <ProjectGrid projects={others} />
-            <p className="mt-6 text-sm text-muted">
-              Refreshed hourly from GitHub, newest push first.{" "}
-              <a
-                href={site.links.github}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="rounded text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
-                {...trackClick({ name: "social_click", params: { platform: "github" } })}
-              >
-                All repositories on GitHub
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
-          </Section>
-        )}
 
         <Section id="about" eyebrow="About" title={`Hi, I'm ${site.name}.`}>
           <div className="grid gap-12 md:grid-cols-[3fr_2fr]">

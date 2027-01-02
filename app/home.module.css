@@ -383,38 +383,46 @@
   scroll-margin-top: 100px;
 }
 
-.home [data-portfolio-section] > h2 {
-  margin-top: 16px;
+.home [data-portfolio-section] h2 {
   font-size: clamp(28px, 3vw, 38px);
   font-weight: 400;
 }
 
-.home [data-featured-project],
+.archive {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 140px 40px 100px;
+}
+
+.archive h1 {
+  margin: 12px 0 36px;
+  font-size: clamp(36px, 5vw, 62px);
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  font-weight: 500;
+}
+
 .home [data-case-study] {
   border-radius: 3px;
   background: var(--surface);
 }
 
-.home [data-featured-project] > div:first-child {
-  aspect-ratio: 16 / 9;
-}
-
-.home [data-featured-project] h3,
-.home [data-case-study] h3 {
-  font-weight: 500;
-}
-
-.home [data-featured-project] a,
-.home [data-case-study] a:not(h3 a) {
+.home [data-case-study] a {
   border-radius: 2px;
 }
 
-.home [data-featured-project] li,
-.home [data-case-study] li {
-  border: 0;
-  border-radius: 0;
-  padding: 0 10px 0 0;
-  font-size: 10px;
+.home [data-repository-grid] > li:only-child { grid-column: 1 / -1; }
+
+.home [data-repository-grid] > li:only-child > a {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  align-items: center;
+}
+
+.home [data-repository-grid] > li:only-child > a > div:last-child {
+  margin: 0 0 0 auto;
+  padding: 0;
 }
 
 .home [data-repository-grid] {
@@ -438,12 +446,15 @@
   border-radius: 2px;
 }
 
+.home [data-site-footer] > nav,
 .home [data-site-footer] > div {
   max-width: 1280px;
   padding-inline: 40px;
   padding-block: 32px;
   font-size: 12px;
 }
+
+.home [data-site-footer] > nav { padding-bottom: 0; }
 
 @media (min-width: 1440px) {
   .hero {
@@ -596,8 +607,12 @@
     gap: 8px;
   }
 
+  .archive { padding-top: 110px; }
+
   .home [data-portfolio-statement],
   .home [data-portfolio-section],
+  .archive,
+  .home [data-site-footer] > nav,
   .home [data-site-footer] > div {
     padding-inline: 24px;
   }

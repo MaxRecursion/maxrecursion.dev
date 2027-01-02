@@ -11,10 +11,17 @@ export function GET() {
     // Repository-backed apps publish detailed llms.txt files; standalone games may not.
     const ownLlms = !o.standalone && o.liveUrl?.endsWith(".maxrecursion.dev") && `[llms.txt](${o.liveUrl}/llms.txt)`;
     const page = projectPages[repo] && `[About](${site.url}/projects/${projectPages[repo].slug})`;
-    const links = [page, o.liveUrl && `[${o.liveLabel ?? "Live"}](${o.liveUrl})`, `[Source](${site.links.github}/${repo})`, o.technicalUrl && `[Technical notes](${o.technicalUrl})`, ownLlms]
+    const links = [
+      page,
+      o.liveUrl && `[${o.liveLabel ?? "Live"}](${o.liveUrl})`,
+      `[${o.sourceLabel ?? "Source"}](${o.sourceUrl ?? site.links.github + "/" + repo})`,
+      o.alternative && `[${o.alternative.label}](${site.links.github}/${o.alternative.repo})`,
+      o.technicalUrl && `[Technical notes](${o.technicalUrl})`,
+      ownLlms,
+    ]
       .filter(Boolean)
       .join(" · ");
-    return `- **${o.title ?? repo}**: ${o.description ?? ""} ${links}`;
+    return `- **${o.title ?? repo}**${o.status ? ` (${o.status})` : ""} — ${o.description ?? ""} ${links}`;
   });
 
   const body = `# ${site.name}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="bg" cx=".58" cy=".5" r=".63">
+      <stop stop-color="#513416"/><stop offset=".57" stop-color="#2d2014"/><stop offset="1" stop-color="#191513"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" y="25">
+      <path d="M0 40V0H40" fill="none" stroke="#fdb954" stroke-opacity=".14"/>
+      <circle r="1.7" fill="#fdb954" fill-opacity=".35"/>
+    </pattern>
+    <linearGradient id="sheet" x2="1" y2="1">
+      <stop stop-color="#ffcd71" stop-opacity=".28"/><stop offset="1" stop-color="#ffac35" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="cells" x2="0" y2="1">
+      <stop stop-color="#fff6b9"/><stop offset="1" stop-color="#ffaa2e"/>
+    </linearGradient>
+    <filter id="glow" x="-.3" y="-.5" width="1.6" height="2">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <g id="source" stroke="#faca7b" stroke-width="2.5">
+      <path fill="url(#sheet)" d="M0 8Q0 0 8 0H86L108 22V61Q108 69 100 69H8Q0 69 0 61Z"/>
+      <path fill="#e69831" fill-opacity=".5" d="M86 0V17Q86 22 91 22H108"/>
+    </g>
+    <g id="route" fill="none" stroke="#f8b550" stroke-width="3.5">
+      <path d="M184 110H218C272 110 240 225 296 225H600M184 225H296M184 340H218C272 340 240 225 296 225"/>
+      <path d="M298 217L308 225 298 233M450 217L460 225 450 233M573 217L583 225 573 233" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="column" fill="url(#cells)">
+      <rect width="27" height="23" rx="4"/><rect y="29" width="27" height="23" rx="4"/>
+      <rect y="58" width="27" height="23" rx="4"/><rect y="87" width="27" height="23" rx="4"/>
+    </g>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <use xlink:href="#route" filter="url(#glow)"/>
+  <use xlink:href="#route"/>
+  <use xlink:href="#source" x="76" y="75.5"/>
+  <use xlink:href="#source" x="76" y="190.5"/>
+  <use xlink:href="#source" x="76" y="305.5"/>
+  <g fill="#ffe4a5" font-family="Menlo, monospace" font-weight="bold" font-size="27" text-anchor="middle">
+    <text x="127" y="121">CSV</text><text x="127" y="236">XLSX</text><text x="127" y="351">JSON</text>
+  </g>
+  <g stroke="#ffc05b" stroke-width="2.5">
+    <rect x="325" y="185" width="108" height="80" rx="14" fill="#362511"/>
+    <g fill="url(#cells)" stroke="none">
+      <rect x="340" y="199" width="20" height="52" rx="4" opacity=".45"/>
+      <rect x="369" y="199" width="20" height="52" rx="4" opacity=".72"/>
+      <rect x="398" y="199" width="20" height="52" rx="4"/>
+    </g>
+    <path d="M516 174 560 199V251L516 276 472 251V199Z" fill="#4f3217"/>
+    <path d="M509 205 490 225 509 245M523 205 542 225 523 245" fill="none" stroke="#ffe1a0" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M600 140Q600 130 610 130H692L730 168V310Q730 320 720 320H610Q600 320 600 310Z" fill="url(#sheet)"/>
+    <path d="M692 131V158Q692 168 702 168H730" fill="#f9ac45" fill-opacity=".4"/>
+    <path d="M617 165H673" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(617.5 189)">
+    <use xlink:href="#column" filter="url(#glow)"/>
+    <use xlink:href="#column"/>
+    <use xlink:href="#column" x="34" opacity=".66"/>
+    <use xlink:href="#column" x="68" opacity=".38"/>
+  </g>
+</svg>

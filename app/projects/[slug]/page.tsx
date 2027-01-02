@@ -9,6 +9,7 @@ import { projectCard, projectLinkText, projectPageBySlug, projectPageList } from
 import { site } from "@/content/site";
 import { trackClick } from "@/lib/analytics";
 import { pageMetadata } from "@/lib/seo";
+import styles from "@/app/home.module.css";
 import { projectJsonLd, toJsonLd } from "@/lib/structured-data";
 
 export function generateStaticParams() {
@@ -19,13 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const page = projectPageBySlug((await params).slug);
   if (!page) return {};
   const o = projectCard(page.repo);
+  const screenshot = o.image?.endsWith(".svg") ? undefined : o.image;
   return pageMetadata({
     path: `/projects/${page.slug}`,
     title: page.title,
     description: page.description,
     // Projects without a screenshot share the site's card rather than having no preview at all.
-    image: o.image ?? "/opengraph-image",
-    imageAlt: o.image ? o.imageAlt : `${site.name}, ${site.role}`,
+    image: screenshot ?? "/opengraph-image",
+    imageAlt: screenshot ? o.imageAlt : `${site.name}, ${site.role}`,
   });
 }
 
@@ -39,11 +41,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   if (!page) notFound();
   const o = projectCard(page.repo);
   const name = o.title ?? page.repo;
-  const source = `${repoBase}/${page.repo}`;
-  const others = projectPageList.filter((p) => p.slug !== page.slug);
+  const source = o.sourceUrl ?? `${repoBase}/${page.repo}`;
+  const others = projectPageList.filter((p) => p.slug !== page.slug && projectCard(p.repo).topic === o.topic);
 
   return (
-    <>
+    <div className={styles.home}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(projectJsonLd(page)) }} />
       <Header />
       <main id="main" className="mx-auto max-w-3xl px-6 pb-24 pt-28 sm:pt-32">
@@ -57,7 +59,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         <article>
           <header className="mt-6">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Project · {page.operatingSystem}</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{o.topic} · {page.operatingSystem}</p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{page.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-muted">{page.lead}</p>
 
@@ -79,18 +81,28 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 href={source}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={secondary}
+                className={o.liveUrl ? secondary : primary}
                 {...trackClick({ name: "project_click", params: { project_name: page.repo, destination: "github" } })}
               >
-                <GitHubIcon className="size-4" /> Source code
+                <GitHubIcon className="size-4" /> {o.alternative ? `${o.sourceLabel} source` : o.sourceLabel ?? "Source code"}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              {o.alternative && (
+                <a href={`${repoBase}/${o.alternative.repo}`} target="_blank" rel="noreferrer noopener"
+                  className={secondary}
+                  {...trackClick({ name: "project_click", params: { project_name: o.alternative.repo, destination: "github" } })}>
+                  <GitHubIcon className="size-4" /> {o.alternative.label} source
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
             </div>
           </header>
 
           {o.image && (
-            <figure className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-surface">
-              <Image src={o.image} alt={o.imageAlt ?? ""} fill priority sizes="(min-width: 768px) 720px, 100vw" className="object-cover object-top" />
+            <figure className="relative mt-10 aspect-video overflow-hidden rounded-2xl border border-border bg-surface">
+              <a className="absolute inset-0 focus-visible:outline-offset-[-3px]" href={o.image} target="_blank" rel="noreferrer noopener" aria-label={`View full ${name} preview (opens in a new tab)`}>
+                <Image src={o.image} alt={o.imageAlt ?? ""} fill preload sizes="(min-width: 768px) 720px, 100vw" className="object-cover object-top" />
+              </a>
             </figure>
           )}
 
@@ -141,7 +153,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         </article>
 
         <nav aria-labelledby="more-h" className="mt-16 border-t border-border pt-8">
-          <h2 id="more-h" className="text-xl font-semibold tracking-tight">More projects</h2>
+          <h2 id="more-h" className="text-xl font-semibold tracking-tight">Related projects</h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {others.map((p) => (
               <li key={p.slug}>
@@ -150,10 +162,17 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 </Link>
               </li>
             ))}
+            {page.repo === "encrypted-opfs-duckdb" && (
+              <li><Link href="/case-studies/encrypted-opfs-webcrypto" className="inline-block py-1 text-accent underline underline-offset-4">Web Crypto cache study</Link></li>
+            )}
+            {page.repo === "parquet-service-net10" && (
+              <li><Link href="/case-studies/csv-to-parquet" className="inline-block py-1 text-accent underline underline-offset-4">Streaming CSV to Parquet study</Link></li>
+            )}
+            <li><Link href="/projects" className="inline-block py-1 hover:text-accent">All projects →</Link></li>
           </ul>
         </nav>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

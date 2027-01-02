@@ -1,144 +1,85 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight, GitHubIcon } from "@/components/icons";
+import { site } from "@/content/site";
 import { trackClick } from "@/lib/analytics";
 import type { Project } from "@/lib/github";
-import { ArrowUpRight, GitHubIcon } from "@/components/icons";
-import { FlowPreview } from "./FlowPreview";
+import styles from "./Projects.module.css";
 
-const primary =
-  "inline-flex min-h-11 items-center gap-1 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-85";
-const secondary =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium transition hover:border-accent";
-
-function Preview({ project }: { project: Project }) {
-  if (project.image) {
-    return (
-      <>
-      <Image
-        src={project.image}
-        alt={project.imageAlt ?? ""}
-        fill
-        // Cards are about half the 976px content width from md up, and full width below. They sit below
-        // the full-height hero, so they load lazily instead of competing with it for bandwidth.
-        sizes="(min-width: 768px) 488px, 100vw"
-        className="object-cover object-top"
-      />
-      {project.name.toLowerCase() === "irontrail" && (
-        <a href="/projects/irontrail-phone.png" target="_blank" rel="noreferrer noopener" className="absolute bottom-3 right-3 h-3/5 aspect-[390/844] overflow-hidden rounded-lg border-2 border-white/60 shadow-xl" aria-label="View latest phone gameplay screenshot">
-          <Image src="/projects/irontrail-phone.png" alt="Ojas Monster Rally on a phone, with large touch pedals and picture controls" fill sizes="120px" className="object-cover" />
-        </a>
-      )}
-      </>
-    );
-  }
-  if (project.flow) return <FlowPreview {...project.flow} />;
+function Source({ repo, url, label }: { repo: string; url: string; label: string }) {
   return (
-    <div className="absolute inset-0 grid place-items-center bg-background p-6">
-      <p className="font-mono text-2xl font-semibold tracking-tight">{project.title}</p>
-    </div>
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      {...trackClick({ name: "project_click", params: { project_name: repo, destination: "github" } })}
+    >
+      <GitHubIcon className="size-3.5" /> {label}
+      <span className="sr-only"> for {repo} on GitHub (opens in a new tab)</span>
+    </a>
   );
 }
 
-export function FeaturedCard({
-  project,
-  wide = false,
-}: {
-  project: Project;
-  /** Spans both grid columns from md up, with the preview beside the text. */
-  wide?: boolean;
-}) {
+export function FeaturedCard({ project: p, archive }: { project: Project; archive: boolean }) {
+  const Heading = archive ? "h2" : "h3";
+  const details = trackClick({ name: "project_click", params: { project_name: p.name, destination: "project_details" } });
+  const live = trackClick({
+    name: "project_click",
+    params: { project_name: p.name, destination: p.liveLabel === "Download" ? "download" : "live_demo" },
+  });
+  const image = p.image && (
+    <Image
+      src={p.image}
+      alt={p.imageAlt ?? ""}
+      fill
+      sizes="(min-width: 1280px) 384px, (min-width: 1024px) 31vw, (min-width: 700px) 46vw, 95vw"
+      className="object-cover object-top"
+    />
+  );
+
   return (
-    <article
-      data-featured-project
-      className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition hover:border-accent/60 ${wide ? "md:flex-row" : ""}`}
-    >
-      <div
-        className={`relative aspect-[16/10] shrink-0 overflow-hidden border-b border-border bg-background ${wide ? "md:w-1/2 md:border-b-0 md:border-r" : ""}`}
-      >
-        <Preview project={project} />
+    <article data-featured-project={p.name} className={styles.card}>
+      <div className={styles.preview}>
+        {p.page ? (
+          <Link href={p.page} aria-label={`About ${p.title}`} {...details}>{image}</Link>
+        ) : (
+          <a href={p.liveUrl ?? p.url} target="_blank" rel="noreferrer noopener"
+            aria-label={`${p.title} ${p.liveUrl ? p.liveLabel : "source"} (opens in a new tab)`}
+            {...(p.liveUrl ? live : trackClick({ name: "project_click", params: { project_name: p.name, destination: "github" } }))}
+          >{image}</a>
+        )}
+        {p.name === "irontrail" && (
+          <a href="/projects/irontrail-phone.png" target="_blank" rel="noreferrer noopener"
+            className={styles.phone} aria-label="View phone gameplay screenshot (opens in a new tab)">
+            <Image src="/projects/irontrail-phone.png" alt="Ojas’s Monster Rally on a phone" fill sizes="90px" />
+          </a>
+        )}
       </div>
-      <div className={`flex flex-1 flex-col p-6 ${wide ? "md:justify-center md:p-10" : ""}`}>
-        <div className="flex items-start justify-between gap-4">
-          <h3 className="text-xl font-semibold tracking-tight">
-            {project.page ? (
-              <Link href={project.page} className="rounded hover:text-accent">
-                {project.title}
-              </Link>
-            ) : (
-              project.title
-            )}
-          </h3>
-          {project.language && <span className="shrink-0 pt-1 font-mono text-xs text-muted">{project.language}</span>}
+      <div className={styles.body}>
+        <div className={styles.meta}>
+          <span>{p.topic}</span>
+          {p.status && <span className={styles.status}>{p.status}</span>}
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{project.description}</p>
-        {project.highlight && (
-          <p className="mt-4 text-sm leading-relaxed">
-            <span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.15em] text-accent">
-              Engineering
-            </span>
-            {project.highlight}
-          </p>
-        )}
-        {project.tags.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
-            {project.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-auto flex flex-wrap gap-2 pt-6">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className={primary}
-              {...trackClick({
-                name: "project_click",
-                params: { project_name: project.name, destination: project.liveLabel === "Download" ? "download" : "live_demo" },
-              })}
-            >
-              {project.liveLabel} <ArrowUpRight className="size-3.5" />
-              <span className="sr-only">
-                : {project.title} (opens in a new tab)
-              </span>
+        <Heading className={styles.title}>
+          {p.page ? <Link href={p.page} {...details}>{p.title}</Link> : p.title}
+        </Heading>
+        <p className={styles.description}>{p.description}</p>
+        <p className={styles.stack}>{p.tags.slice(0, 3).join(" · ")}</p>
+        <div className={styles.actions}>
+          {p.liveUrl && (
+            <a href={p.liveUrl} target="_blank" rel="noreferrer noopener" {...live}>
+              {p.liveLabel} <ArrowUpRight className="size-4" />
+              <span className="sr-only"> for {p.title} (opens in a new tab)</span>
             </a>
           )}
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={secondary}
-            {...trackClick({ name: "project_click", params: { project_name: project.name, destination: "github" } })}
-          >
-            <GitHubIcon className="size-3.5" /> Source
-            <span className="sr-only">
-              : {project.title} on GitHub (opens in a new tab)
-            </span>
-          </a>
-          {project.page && (
-            <Link
-              href={project.page}
-              className={secondary}
-              {...trackClick({ name: "project_click", params: { project_name: project.name, destination: "project_details" } })}
-            >
-              Details
-              <span className="sr-only">: about {project.title}</span>
+          {p.page && (
+            <Link href={p.page} {...details}>
+              Details<span className="sr-only"> for {p.title}</span> <span aria-hidden="true">→</span>
             </Link>
           )}
-          {project.technicalUrl && (
-            <a
-              href={project.technicalUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className={secondary}
-              {...trackClick({ name: "project_click", params: { project_name: project.name, destination: "project_details" } })}
-            >
-              Technical notes <ArrowUpRight className="size-3.5" />
-              <span className="sr-only">: {project.title} (opens in a new tab)</span>
-            </a>
+          <Source repo={p.name} url={p.url} label={p.sourceLabel ?? "Source"} />
+          {p.alternative && (
+            <Source repo={p.alternative.repo} url={`${site.links.github}/${p.alternative.repo}`} label={p.alternative.label} />
           )}
         </div>
       </div>
